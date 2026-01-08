@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrali Impropri - Lezione Interattiva</title>
+    
+    <!-- Configurazione MathJax -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .timer {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .fase {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .fase.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fase h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .fase h3 {
+            color: #764ba2;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .example-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+        }
+        
+        .formula-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        .exercise {
+            background: #fff3e0;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .exercise h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: #f8f9fa;
+        }
+        
+        .poll-option {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .poll-option:hover {
+            border-color: #667eea;
+            transform: translateX(10px);
+        }
+        
+        .poll-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .graph-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .graph-placeholder {
+            background: #f0f0f0;
+            border: 2px dashed #999;
+            border-radius: 10px;
+            padding: 40px;
+            margin: 20px 0;
+            text-align: center;
+            color: #666;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .solution {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .solution.show {
+            display: block;
+        }
+        
+        .hint {
+            background: #fff9c4;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #fbc02d;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .difficulty-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .difficulty-hard {
+            background: #ffccbc;
+            color: #d84315;
+        }
+        
+        .notes-area {
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .interactive-checkbox {
+            margin: 10px 0;
+            padding: 10px;
+        }
+        
+        .interactive-checkbox input {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background: #c8e6c9;
+            border-left: 4px solid #4caf50;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background: #ffcdd2;
+            border-left: 4px solid #f44336;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Integrali Impropri</h1>
+            <p>Lezione Interattiva - Classe 5ª Istituto Tecnico</p>
+            <div class="timer">
+                ⏱️ Tempo rimanente: <span id="timer">40:00</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+        </header>
+        
+        <div class="content">
+            <!-- FASE 1: MOTIVAZIONE -->
+            <div class="fase active" id="fase1">
+                <h2>🎯 Fase 1: Il Paradosso dell'Infinito (5 min)</h2>
+                
+                <div class="example-box">
+                    <h3>🤔 Problema Stimolo</h3>
+                    <p style="font-size: 1.2em; line-height: 1.8;">
+                        Consideriamo la funzione $f(x) = \frac{1}{x^2}$ per $x \geq 1$.
+                    </p>
+                    <p style="font-size: 1.2em; line-height: 1.8; margin-top: 15px;">
+                        Se calcoliamo l'area sottesa dalla curva da 1 a infinito, cosa otteniamo?
+                    </p>
+                    
+                    <div class="graph-placeholder">
+                        <p style="font-size: 1.1em;">📈 Grafico di $y = \frac{1}{x^2}$</p>
+                        <p style="margin-top: 10px;">
+                            <em>Immagina la curva che parte da (1,1) e si avvicina sempre più all'asse x man mano che x aumenta...</em>
+                        </p>
+                        <canvas id="graphCanvas" width="600" height="300" style="border: 1px solid #ccc; margin-top: 15px; max-width: 100%; background: white;"></canvas>
+                    </div>
+                </div>
+                
+                <h3>💭 Secondo te, quest'area è finita o infinita?</h3>
+                
+                <div class="poll-option" onclick="selectPoll(this, 'finita')">
+                    <strong>A)</strong> L'area è FINITA (ha un valore numerico preciso)
+                </div>
+                <div class="poll-option" onclick="selectPoll(this, 'infinita')">
+                    <strong>B)</strong> L'area è INFINITA (non si può calcolare)
+                </div>
+                <div class="poll-option" onclick="selectPoll(this, 'nonsaprei')">
+                    <strong>C)</strong> Non saprei, mi sembra un paradosso!
+                </div>
+                
+                <div id="pollFeedback" class="feedback"></div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #e3f2fd; border-radius: 10px;">
+                    <strong>🎓 Curiosità:</strong> Scopriremo che questa area è esattamente uguale a 1! 
+                    Un'area infinitamente estesa ma con valore finito... benvenuti nel mondo degli <strong>integrali impropri</strong>!
+                </div>
+            </div>
+            
+            <!-- FASE 2: SPIEGAZIONE -->
+            <div class="fase" id="fase2">
+                <h2>📚 Fase 2: Teoria e Definizioni (12 min)</h2>
+                
+                <h3>🔍 Cosa sono gli integrali impropri?</h3>
+                <div class="example-box">
+                    <p style="font-size: 1.1em; line-height: 1.8;">
+                        Un <strong>integrale improprio</strong> è un integrale definito in cui:
+                    </p>
+                    <ul style="margin: 15px 0 15px 30px; font-size: 1.1em; line-height: 2;">
+                        <li><strong>Almeno uno degli estremi di integrazione è infinito</strong>, OPPURE</li>
+                        <li><strong>L'integrando presenta discontinuità</strong> nell'intervallo di integrazione</li>
+                    </ul>
+                </div>
+                
+                <h3>📊 TIPO 1: Estremi di integrazione infiniti</h3>
+                
+                <div class="formula-box">
+                    <p style="margin-bottom: 15px;"><strong>Definizione:</strong></p>
+                    $$\int_{a}^{+\infty} f(x) \, dx = \lim_{t \to +\infty} \int_{a}^{t} f(x) \, dx$$
+                </div>
+                
+                <div class="example-box">
+                    <h4>📝 Esempio Svolto 1</h4>
+                    <p><strong>Calcolare:</strong> $\displaystyle\int_{1}^{+\infty} \frac{1}{x^2} \, dx$</p>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                        <p><strong>Soluzione:</strong></p>
+                        <p style="margin: 10px 0;">Per definizione:</p>
+                        $$\int_{1}^{+\infty} \frac{1}{x^2} \, dx = \lim_{t \to +\infty} \int_{1}^{t} \frac{1}{x^2} \, dx$$
+                        
+                        <p style="margin: 15px 0;">Calcoliamo prima l'integrale definito:</p>
+                        $$\int_{1}^{t} \frac{1}{x^2} \, dx = \int_{1}^{t} x^{-2} \, dx = \left[ -\frac{1}{x} \right]_{1}^{t} = -\frac{1}{t} - \left(-\frac{1}{1}\right) = 1 - \frac{1}{t}$$
+                        
+                        <p style="margin: 15px 0;">Ora calcoliamo il limite:</p>
+                        $$\lim_{t \to +\infty} \left(1 - \frac{1}{t}\right) = 1 - 0 = 1$$
+                        
+                        <p style="margin-top: 15px; padding: 10px; background: #c8e6c9; border-radius: 5px;">
+                            <strong>✅ Risultato:</strong> L'integrale <strong>converge</strong> a 1
+                        </p>
+                    </div>
+                </div>
+                
+                <h3>⚠️ TIPO 2: Discontinuità nell'integrando</h3>
+                
+                <div class="formula-box">
+                    <p style="margin-bottom: 15px;"><strong>Definizione:</strong> Se $f(x)$ ha una discontinuità in $x=b$</p>
+                    $$\int_{a}^{b} f(x) \, dx = \lim_{t \to b^-} \int_{a}^{t} f(x) \, dx$$
+                </div>
+                
+                <div class="example-box">
+                    <h4>📝 Esempio Svolto 2</h4>
+                    <p><strong>Calcolare:</strong> $\displaystyle\int_{0}^{1} \frac{1}{\sqrt{x}} \, dx$</p>
+                    
+                    <div class="hint">
+                        💡 <strong>Nota:</strong> La funzione $\frac{1}{\sqrt{x}}$ ha una discontinuità in $x=0$ (tende a $+\infty$)
+                    </div>
+                    
+                    <div style="margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                        <p><strong>Soluzione:</strong></p>
+                        <p style="margin: 10px 0;">Per definizione:</p>
+                        $$\int_{0}^{1} \frac{1}{\sqrt{x}} \, dx = \lim_{t \to 0^+} \int_{t}^{1} \frac{1}{\sqrt{x}} \, dx$$
+                        
+                        <p style="margin: 15px 0;">Calcoliamo l'integrale:</p>
+                        $$\int_{t}^{1} x^{-1/2} \, dx = \left[ 2\sqrt{x} \right]_{t}^{1} = 2\sqrt{1} - 2\sqrt{t} = 2 - 2\sqrt{t}$$
+                        
+                        <p style="margin: 15px 0;">Ora calcoliamo il limite:</p>
+                        $$\lim_{t \to 0^+} \left(2 - 2\sqrt{t}\right) = 2 - 0 = 2$$
+                        
+                        <p style="margin-top: 15px; padding: 10px; background: #c8e6c9; border-radius: 5px;">
+                            <strong>✅ Risultato:</strong> L'integrale <strong>converge</strong> a 2
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #fff3e0; border-radius: 10px; border-left: 4px solid #ff9800;">
+                    <h4>📌 Riepilogo dei passaggi:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Identificare il tipo di integrale improprio</li>
+                        <li>Applicare la definizione con il limite</li>
+                        <li>Calcolare la primitiva</li>
+                        <li>Valutare il limite</li>
+                        <li>Concludere se l'integrale converge o diverge</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- FASE 3: ESERCIZI -->
+            <div class="fase" id="fase3">
+                <h2>✏️ Fase 3: Esercizi Guidati (15 min)</h2>
+                
+                <p style="font-size: 1.1em; margin-bottom: 20px;">
+                    <strong>Modalità:</strong> Lavora in coppia con il tuo compagno. Risolvi gli esercizi nell'ordine proposto. 
+                    Potete confrontarvi, ma ognuno deve scrivere la soluzione sul proprio foglio.
+                </p>
+                
+                <!-- Esercizio 1 -->
+                <div class="exercise">
+                    <h4>Esercizio 1 - Riconoscimento <span class="difficulty-badge difficulty-easy">FACILE</span></h4>
+                    <p>Classifica i seguenti integrali come "Tipo 1" (estremi infiniti), "Tipo 2" (discontinuità) o "Normale":</p>
+                    
+                    <div style="margin: 15px 0;">
+                        <p><strong>a)</strong> $\displaystyle\int_{0}^{5} x^2 \, dx$</p>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1a" value="tipo1"> Tipo 1
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1a" value="tipo2"> Tipo 2
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1a" value="normale"> Normale
+                        </label>
+                        <button onclick="checkAnswer('ex1a', 'normale', 'feedback1a')">Verifica</button>
+                        <div id="feedback1a" class="feedback"></div>
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <p><strong>b)</strong> $\displaystyle\int_{2}^{+\infty} \frac{1}{x^3} \, dx$</p>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1b" value="tipo1"> Tipo 1
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1b" value="tipo2"> Tipo 2
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1b" value="normale"> Normale
+                        </label>
+                        <button onclick="checkAnswer('ex1b', 'tipo1', 'feedback1b')">Verifica</button>
+                        <div id="feedback1b" class="feedback"></div>
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <p><strong>c)</strong> $\displaystyle\int_{0}^{1} \frac{1}{x} \, dx$</p>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1c" value="tipo1"> Tipo 1
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1c" value="tipo2"> Tipo 2
+                        </label>
+                        <label class="interactive-checkbox">
+                            <input type="radio" name="ex1c" value="normale"> Normale
+                        </label>
+                        <button onclick="checkAnswer('ex1c', 'tipo2', 'feedback1c')">Verifica</button>
+                        <div id="feedback1c" class="feedback"></div>
+                    </div>
+                </div>
+                
+                <!-- Esercizio 2 -->
+                <div class="exercise">
+                    <h4>Esercizio 2 - Calcolo <span class="difficulty-badge difficulty-medium">MEDIO</span></h4>
+                    <p><strong>Calcolare:</strong> $\displaystyle\int_{1}^{+\infty} \frac{1}{x^3} \, dx$</p>
+                    
+                    <div class="hint">
+                        💡 <strong>Suggerimento:</strong> Ricorda che $\frac{1}{x^3} = x^{-3}$, quindi la primitiva è $\frac{x^{-2}}{-2} = -\frac{1}{2x^2}$
+                    </div>
+                    
+                    <p style="margin: 15px 0;"><strong>Scrivi i tuoi passaggi:</strong></p>
+                    <textarea class="notes-area" placeholder="Scrivi qui la tua soluzione..." rows="8"></textarea>
+                    
+                    <button onclick="toggleSolution('solution2')">Mostra/Nascondi Soluzione</button>
+                    
+                    <div class="solution" id="solution2">
+                        <h4>✅ Soluzione Dettagliata</h4>
+                        <p><strong>Passo 1:</strong> Applichiamo la definizione</p>
+                        $$\int_{1}^{+\infty} \frac{1}{x^3} \, dx = \lim_{t \to +\infty} \int_{1}^{t} \frac{1}{x^3} \, dx$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 2:</strong> Calcoliamo la primitiva</p>
+                        $$\int_{1}^{t} x^{-3} \, dx = \left[ -\frac{1}{2x^2} \right]_{1}^{t} = -\frac{1}{2t^2} - \left(-\frac{1}{2}\right) = \frac{1}{2} - \frac{1}{2t^2}$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 3:</strong> Calcoliamo il limite</p>
+                        $$\lim_{t \to +\infty} \left(\frac{1}{2} - \frac{1}{2t^2}\right) = \frac{1}{2} - 0 = \frac{1}{2}$$
+                        
+                        <p style="margin-top: 15px; padding: 10px; background: #c8e6c9; border-radius: 5px;">
+                            <strong>Risultato finale:</strong> L'integrale converge a $\frac{1}{2}$
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Esercizio 3 -->
+                <div class="exercise">
+                    <h4>Esercizio 3 - Discontinuità <span class="difficulty-badge difficulty-medium">MEDIO</span></h4>
+                    <p><strong>Calcolare:</strong> $\displaystyle\int_{0}^{2} \frac{1}{\sqrt{2-x}} \, dx$</p>
+                    
+                    <div class="hint">
+                        💡 <strong>Suggerimento:</strong> La funzione ha discontinuità in $x=2$. Dovrai calcolare il limite per $t \to 2^-$
+                    </div>
+                    
+                    <p style="margin: 15px 0;"><strong>Scrivi i tuoi passaggi:</strong></p>
+                    <textarea class="notes-area" placeholder="Scrivi qui la tua soluzione..." rows="8"></textarea>
+                    
+                    <button onclick="toggleSolution('solution3')">Mostra/Nascondi Soluzione</button>
+                    
+                    <div class="solution" id="solution3">
+                        <h4>✅ Soluzione Dettagliata</h4>
+                        <p><strong>Passo 1:</strong> Identifichiamo la discontinuità in $x=2$ e applichiamo la definizione</p>
+                        $$\int_{0}^{2} \frac{1}{\sqrt{2-x}} \, dx = \lim_{t \to 2^-} \int_{0}^{t} \frac{1}{\sqrt{2-x}} \, dx$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 2:</strong> Calcoliamo la primitiva usando la sostituzione $u = 2-x$, quindi $du = -dx$</p>
+                        $$\int \frac{1}{\sqrt{2-x}} \, dx = -2\sqrt{2-x} + C$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 3:</strong> Valutiamo l'integrale definito</p>
+                        $$\int_{0}^{t} \frac{1}{\sqrt{2-x}} \, dx = \left[ -2\sqrt{2-x} \right]_{0}^{t} = -2\sqrt{2-t} - (-2\sqrt{2}) = 2\sqrt{2} - 2\sqrt{2-t}$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 4:</strong> Calcoliamo il limite</p>
+                        $$\lim_{t \to 2^-} \left(2\sqrt{2} - 2\sqrt{2-t}\right) = 2\sqrt{2} - 0 = 2\sqrt{2}$$
+                        
+                        <p style="margin-top: 15px; padding: 10px; background: #c8e6c9; border-radius: 5px;">
+                            <strong>Risultato finale:</strong> L'integrale converge a $2\sqrt{2} \approx 2.828$
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Esercizio 4 -->
+                <div class="exercise">
+                    <h4>Esercizio 4 - Convergenza/Divergenza <span class="difficulty-badge difficulty-hard">DIFFICILE</span></h4>
+                    <p><strong>Determinare se il seguente integrale converge o diverge:</strong></p>
+                    <p>$\displaystyle\int_{1}^{+\infty} \frac{1}{x} \, dx$</p>
+                    
+                    <div class="hint">
+                        💡 <strong>Suggerimento:</strong> Ricorda che la primitiva di $\frac{1}{x}$ è $\ln|x|$. Cosa succede a $\ln(t)$ quando $t \to +\infty$?
+                    </div>
+                    
+                    <p style="margin: 15px 0;"><strong>Scrivi i tuoi passaggi:</strong></p>
+                    <textarea class="notes-area" placeholder="Scrivi qui la tua soluzione..." rows="8"></textarea>
+                    
+                    <button onclick="toggleSolution('solution4')">Mostra/Nascondi Soluzione</button>
+                    
+                    <div class="solution" id="solution4">
+                        <h4>✅ Soluzione Dettagliata</h4>
+                        <p><strong>Passo 1:</strong> Applichiamo la definizione</p>
+                        $$\int_{1}^{+\infty} \frac{1}{x} \, dx = \lim_{t \to +\infty} \int_{1}^{t} \frac{1}{x} \, dx$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 2:</strong> Calcoliamo l'integrale definito</p>
+                        $$\int_{1}^{t} \frac{1}{x} \, dx = \left[ \ln|x| \right]_{1}^{t} = \ln(t) - \ln(1) = \ln(t)$$
+                        
+                        <p style="margin-top: 15px;"><strong>Passo 3:</strong> Calcoliamo il limite</p>
+                        $$\lim_{t \to +\infty} \ln(t) = +\infty$$
+                        
+                        <p style="margin-top: 15px; padding: 10px; background: #ffcdd2; border-radius: 5px;">
+                            <strong>⚠️ Risultato finale:</strong> L'integrale <strong>DIVERGE</strong> (non converge a un valore finito)
+                        </p>
+                        
+                        <div style="margin-top: 15px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                            <strong>📚 Osservazione importante:</strong><br>
+                            Confronta questo risultato con l'Esercizio 2! 
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>$\int_1^{+\infty} \frac{1}{x^3} dx$ converge (esponente > 1)</li>
+                                <li>$\int_1^{+\infty} \frac{1}{x} dx$ diverge (esponente = 1)</li>
+                            </ul>
+                            <p style="margin-top: 10px;">
+                                <strong>Regola generale:</strong> $\int_1^{+\infty} \frac{1}{x^p} dx$ converge se e solo se $p > 1$
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FASE 4: CONDIVISIONE -->
+            <div class="fase" id="fase4">
+                <h2>💬 Fase 4: Condivisione e Discussione (6 min)</h2>
+                
+                <div class="example-box">
+                    <h3>👥 Momento di condivisione</h3>
+                    <p style="font-size: 1.1em; line-height: 1.8;">
+                        Due coppie presenteranno alla lavagna la soluzione di uno degli esercizi svolti.
+                        Il resto della classe potrà fare domande, correzioni o suggerimenti.
+                    </p>
+                </div>
+                
+                <h3>🤔 Domande per la Riflessione</h3>
+                
+                <div class="exercise">
+                    <h4>1. Cosa significa, intuitivamente, che un integrale diverge?</h4>
+                    <textarea class="notes-area" placeholder="Scrivi la tua riflessione..." rows="4"></textarea>
+                    
+                    <button onclick="toggleSolution('reflection1')">Mostra possibile risposta</button>
+                    <div class="solution" id="reflection1">
+                        <p>
+                            Significa che l'area sottesa dalla curva, anche se la funzione si avvicina all'asse x,
+                            continua ad accumularsi senza limite. È come sommare infiniti pezzi che, anche se sempre 
+                            più piccoli, in totale danno un'area infinita.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="exercise">
+                    <h4>2. Perché $\frac{1}{x^2}$ converge ma $\frac{1}{x}$ diverge?</h4>
+                    <textarea class="notes-area" placeholder="Scrivi la tua riflessione..." rows="4"></textarea>
+                    
+                    <button onclick="toggleSolution('reflection2')">Mostra possibile risposta</button>
+                    <div class="solution" id="reflection2">
+                        <p>
+                            $\frac{1}{x^2}$ decresce "abbastanza velocemente" verso zero: anche se integriamo fino 
+                            all'infinito, i valori diventano così piccoli così in fretta che l'area totale rimane finita.
+                        </p>
+                        <p style="margin-top: 10px;">
+                            $\frac{1}{x}$ invece decresce troppo lentamente: anche se tende a zero, non lo fa 
+                            abbastanza velocemente da impedire all'area di crescere indefinitamente.
+                        </p>
+                        <p style="margin-top: 10px;">
+                            <strong>Criterio:</strong> Per $\int_1^{+\infty} \frac{1}{x^p} dx$, serve $p > 1$ per la convergenza.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="exercise">
+                    <h4>3. Quali sono stati i passaggi più difficili negli esercizi?</h4>
+                    <textarea class="notes-area" placeholder="Condividi le tue difficoltà..." rows="4"></textarea>
+                </div>
+                
+                <h3>📊 Errori Comuni da Evitare</h3>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <ul style="line-height: 2; margin-left: 20px;">
+                        <li>❌ Dimenticare di applicare la definizione con il limite</li>
+                        <li>❌ Sbagliare il calcolo della primitiva</li>
+                        <li>❌ Non riconoscere dove si trova la discontinuità</li>
+                        <li>❌ Confondere il limite per $t \to +\infty$ con $t \to 0^+$</li>
+                        <li>❌ Non verificare se il limite esiste (convergenza) o no (divergenza)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- FASE 5: CHIUSURA -->
+            <div class="fase" id="fase5">
+                <h2>🎯 Fase 5: Sintesi e Compiti (2 min)</h2>
+                
+                <h3>📋 Riepilogo della Lezione</h3>
+                <div class="example-box">
+                    <h4>Cosa abbiamo imparato oggi:</h4>
+                    <ul style="line-height: 2; margin: 15px 0 15px 30px; font-size: 1.1em;">
+                        <li>✅ Definizione di integrale improprio (due tipi)</li>
+                        <li>✅ Come applicare la definizione con il limite</li>
+                        <li>✅ Calcolare integrali con estremi infiniti</li>
+                        <li>✅ Calcolare integrali con discontinuità</li>
+                        <li>✅ Determinare convergenza o divergenza</li>
+                        <li>✅ Criterio per $\int_1^{+\infty} \frac{1}{x^p} dx$ (converge se $p > 1$)</li>
+                    </ul>
+                </div>
+                
+                <h3>📚 Compiti per Casa</h3>
+                <div class="exercise">
+                    <h4>Esercizi da svolgere (consegna su Classroom):</h4>
+                    
+                    <p><strong>1.</strong> Calcolare: $\displaystyle\int_{2}^{+\infty} \frac{1}{x^4} \, dx$</p>
+                    
+                    <p><strong>2.</strong> Calcolare: $\displaystyle\int_{0}^{1} \frac{1}{\sqrt{1-x}} \, dx$</p>
+                    
+                    <p><strong>3.</strong> Determinare per quali valori di $p$ l'integrale converge:
+                    $\displaystyle\int_{0}^{1} \frac{1}{x^p} \, dx$</p>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                        <strong>📅 Scadenza:</strong> Entro la prossima lezione<br>
+                        <strong>📤 Modalità:</strong> Carica su Google Classroom un PDF con i passaggi completi
+                    </div>
+                </div>
+                
+                <h3>🔮 Prossima Lezione</h3>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: white; margin-bottom: 10px;">Anteprima: Criteri di Convergenza</h4>
+                    <p style="line-height: 1.8;">
+                        Nella prossima lezione studieremo metodi per determinare la convergenza di integrali impropri 
+                        <strong>senza doverli calcolare esplicitamente</strong>: criterio del confronto, 
+                        criterio del confronto asintotico, e altro!
+                    </p>
+                </div>
+                
+                <h3>📝 Exit Ticket (facoltativo)</h3>
+                <div class="example-box">
+                    <p>Prima di andare, rispondi a questa domanda:</p>
+                    <p style="font-size: 1.1em; margin: 15px 0;"><strong>"Con parole tue, quando un integrale è improprio?"</strong></p>
+                    <textarea class="notes-area" placeholder="Scrivi la tua risposta in massimo 2-3 righe..." rows="4"></textarea>
+                    <button onclick="alert('Grazie per la tua risposta! Ora puoi chiudere la lezione.')">Invia</button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; padding: 20px; background: #c8e6c9; border-radius: 10px;">
+                    <h2 style="color: #2e7d32;">🎉 Ottimo Lavoro!</h2>
+                    <p style="font-size: 1.2em; margin-top: 10px;">
+                        Hai completato la lezione sugli integrali impropri. Continua a esercitarti!
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button id="prevBtn" onclick="previousPhase()" disabled>⬅️ Fase Precedente</button>
+            <button id="nextBtn" onclick="nextPhase()">Fase Successiva ➡️</button>
+        </div>
+    </div>
+    
+    <script>
+        let currentPhase = 1;
+        const totalPhases = 5;
+        let startTime = Date.now();
+        const lessonDuration = 40 * 60 * 1000; // 40 minuti in millisecondi
+        
+        // Timer
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, lessonDuration - elapsed);
+            const minutes = Math.floor(remaining / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (remaining > 0) {
+                setTimeout(updateTimer, 1000);
+            }
+        }
+        updateTimer();
+        
+        // Progress bar
+        function updateProgress() {
+            const progress = (currentPhase / totalPhases) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        // Navigation
+        function nextPhase() {
+            if (currentPhase < totalPhases) {
+                document.getElementById('fase' + currentPhase).classList.remove('active');
+                currentPhase++;
+                document.getElementById('fase' + currentPhase).classList.add('active');
+                updateNavButtons();
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+        
+        function previousPhase() {
+            if (currentPhase > 1) {
+                document.getElementById('fase' + currentPhase).classList.remove('active');
+                currentPhase--;
+                document.getElementById('fase' + currentPhase).classList.add('active');
+                updateNavButtons();
+                updateProgress();
+                window.scrollTo(0, 0);
+            }
+        }
+        
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentPhase === 1;
+            document.getElementById('nextBtn').disabled = currentPhase === totalPhases;
+        }
+        
+        // Poll selection
+        let selectedPoll = null;
+        function selectPoll(element, value) {
+            // Rimuovi selezione precedente
+            document.querySelectorAll('.poll-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Seleziona nuovo elemento
+            element.classList.add('selected');
+            selectedPoll = value;
+            
+            // Mostra feedback
+            const feedback = document.getElementById('pollFeedback');
+            if (value === 'finita') {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '<strong>✅ Esatto!</strong> Hai un\'ottima intuizione! L\'area è effettivamente finita e vale esattamente 1. Scopriremo come calcolarlo!';
+            } else if (value === 'infinita') {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = '<strong>❌ Non proprio...</strong> Anche se l\'intervallo è infinito, l\'area può essere finita! La funzione decresce così rapidamente che l\'area totale converge a 1.';
+            } else {
+                feedback.className = 'feedback';
+                feedback.style.display = 'block';
+                feedback.style.background = '#fff9c4';
+                feedback.innerHTML = '<strong>🤔 È normale essere confusi!</strong> Sembra un paradosso, vero? Ma la matematica ci mostrerà che un\'area "infinitamente estesa" può avere misura finita!';
+            }
+        }
+        
+        // Check answer
+        function checkAnswer(name, correct, feedbackId) {
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            const feedback = document.getElementById(feedbackId);
+            
+            if (!selected) {
+                alert('Seleziona prima una risposta!');
+                return;
+            }
+            
+            if (selected.value === correct) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '✅ <strong>Corretto!</strong>';
+            } else {
+                feedback.className = 'feedback incorrect';
+                let correctText = '';
+                if (correct === 'tipo1') correctText = 'Tipo 1 (estremi infiniti)';
+                else if (correct === 'tipo2') correctText = 'Tipo 2 (discontinuità)';
+                else correctText = 'Normale';
+                feedback.innerHTML = `❌ <strong>Non corretto.</strong> La risposta giusta è: ${correctText}`;
+            }
+        }
+        
+        // Toggle solution
+        function toggleSolution(id) {
+            const solution = document.getElementById(id);
+            solution.classList.toggle('show');
+        }
+        
+        // Grafico interattivo
+        window.onload = function() {
+            const canvas = document.getElementById('graphCanvas');
+            if (canvas.getContext) {
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                // Assi
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(40, height - 40);
+                ctx.lineTo(width - 20, height - 40);
+                ctx.moveTo(40, height - 40);
+                ctx.lineTo(40, 20);
+                ctx.stroke();
+                
+                // Etichette assi
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#333';
+                ctx.fillText('x', width - 30, height - 25);
+                ctx.fillText('y', 50, 30);
+                ctx.fillText('0', 25, height - 25);
+                ctx.fillText('1', 40, height - 25);
+                
+                // Funzione f(x) = 1/x^2
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                for (let x = 1; x <= 10; x += 0.05) {
+                    const y = 1 / (x * x);
+                    const canvasX = 40 + (x - 1) * 60;
+                    const canvasY = height - 40 - y * 200;
+                    
+                    if (x === 1) {
+                        ctx.moveTo(canvasX, canvasY);
+                    } else {
+                        ctx.lineTo(canvasX, canvasY);
+                    }
+                }
+                ctx.stroke();
+                
+                // Area sotto la curva (ombreggiata)
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.2)';
+                ctx.beginPath();
+                ctx.moveTo(40, height - 40);
+                for (let x = 1; x <= 10; x += 0.05) {
+                    const y = 1 / (x * x);
+                    const canvasX = 40 + (x - 1) * 60;
+                    const canvasY = height - 40 - y * 200;
+                    ctx.lineTo(canvasX, canvasY);
+                }
+                ctx.lineTo(40 + 9 * 60, height - 40);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Testo
+                ctx.fillStyle = '#667eea';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('y = 1/x²', width - 120, 60);
+            }
+        };
+        
+        updateProgress();
+    </script>
+</body>
+</html>
